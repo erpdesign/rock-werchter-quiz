@@ -35,6 +35,7 @@ input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #444;backg
 .media img,.media canvas{width:100%;height:100%;object-fit:cover;display:block}
 .media .yt,.media .yt iframe{position:absolute;inset:0;width:100%;height:100%}
 .media .shield{position:absolute;inset:0;background:linear-gradient(#000 0 14%,transparent 14% 86%,#000 86%)}
+.media.waiting .shield{background:linear-gradient(#000 0 12%,transparent 12%);pointer-events:none}
 .eq{display:flex;gap:10px;align-items:flex-end;height:min(22vh,160px)}
 .eq i{width:28px;background:var(--acc);border-radius:6px;animation:eq 1s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.2s;background:var(--yel)}.eq i:nth-child(3){background:var(--org)}.eq i:nth-child(3){animation-delay:-.5s}.eq i:nth-child(4){animation-delay:-.7s;background:var(--yel)}.eq i:nth-child(5){animation-delay:-.35s}
@@ -110,6 +111,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
   <div class="foot">
     <div class="chips" id="chips"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="ghost hide" id="hSkip">Reclame voorbij? Start de klok</button>
       <button class="ghost hide" id="hReplay">Speel opnieuw</button>
       <button id="hNext">Start de quiz</button>
     </div>
@@ -298,6 +300,8 @@ function startHost() {
   function startClock() {
     S.waiting = false; S.deadline = Date.now() + S.cur.time * 1000;
     const w = $('ytWait'); if (w) w.classList.add('hide');
+    const m = document.querySelector('.media.wide'); if (m) m.classList.remove('waiting');
+    $('hSkip').classList.add('hide');
     bcast();
   }
 
@@ -306,6 +310,7 @@ function startHost() {
     clearInterval(tick); S.waiting = false;
     const mult = ROUNDS[S.r].x || 1;
     Object.values(S.players).forEach(p => { const pts = score(S.cur, p, mult); p.last = pts; p.score += pts; p.rs += pts; });
+    $('hSkip').classList.add('hide');
     S.ph = 'rev'; revealMedia(); render(); bcast(); chips();
   }
 
@@ -331,11 +336,17 @@ function startHost() {
     $('spotWrap').classList.toggle('on', c.m.k === 'sp');
     $('spotWrap').classList.remove('open');
     if (c.m.k === 'sp') playSpotify(c);
+    $('hSkip').classList.toggle('hide', c.m.k !== 'yt');
+    if (c.m.k === 'yt') $('hReplay').textContent = 'Geluid aan / opnieuw';
     if (c.m.k === 'yt') ytReady.then(() => {
       const el = document.querySelector('.yt');
       if (!el || media.c !== c) return;
-      ytPlayer = new ytApi.Player(el, { host: 'https://www.youtube-nocookie.com', videoId: c.m.id, playerVars: { start: c.m.start || 0, autoplay: 1, mute: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1 },
-        events: { onReady: e => { e.target.mute(); e.target.playVideo(); }, onError: () => { const f = $('ytFail'); if (f) f.classList.remove('hide'); } } });
+      ytPlayer = new ytApi.Player(el, { host: 'https://www.youtube-nocookie.com', videoId: c.m.id, playerVars: { start: c.m.start || 0, autoplay: 1, mute: 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1 },
+        events: { onReady: e => {
+          const pl = e.target; pl.unMute(); pl.setVolume(90); pl.playVideo();
+          // Laat de browser geen geluid toe zonder klik? Dan speelt het stil verder en zet de host het geluid aan.
+          setTimeout(() => { try { if (pl.getPlayerState() !== 1 && pl.getPlayerState() !== 3) { pl.mute(); pl.playVideo(); } } catch {} }, 2000);
+        }, onError: () => { const f = $('ytFail'); if (f) f.classList.remove('hide'); } } });
     });
     if (c.m.k === 'img') {
       const img = new Image();
@@ -368,27 +379,27 @@ function startHost() {
     const c = media.c; if (!c) return;
     if (c.m.k === 'sp') $('spotWrap').classList.add('open');
     if (c.m.k === 'yt' && ytPlayer && ytPlayer.unMute) { try { ytPlayer.unMute(); ytPlayer.setVolume(80); ytPlayer.playVideo(); } catch {} }
-    if (c.m.k === 'yt') $('hReplay').textContent = 'Geluid aan / opnieuw';
   }
   function stopMedia() {
     $('spotWrap').classList.remove('on', 'open');
     try { spCtl && spCtl.pause(); } catch {}
     try { ytPlayer && ytPlayer.destroy(); } catch {}
     ytPlayer = null; media = {};
-    $('hReplay').classList.add('hide'); $('hReplay').textContent = 'Speel opnieuw';
+    $('hReplay').classList.add('hide'); $('hSkip').classList.add('hide'); $('hReplay').textContent = 'Speel opnieuw';
   }
+  $('hSkip').onclick = () => { if (S.ph === 'q' && S.waiting) startClock(); };
   $('hReplay').onclick = () => {
     const c = media.c; if (!c) return;
     if (c.m.k === 'sp' && spCtl) { try { spCtl.loadUri('spotify:track:' + c.m.id); setTimeout(() => { try { spCtl.play(); } catch {} }, 700); } catch {} }
-    if (c.m.k === 'yt' && ytPlayer) { try { ytPlayer.seekTo(c.m.start || 0, true); if (S.ph === 'rev') { ytPlayer.unMute(); ytPlayer.setVolume(80); } ytPlayer.playVideo(); } catch {} }
+    if (c.m.k === 'yt' && ytPlayer) { try { if (ytPlayer.isMuted()) { ytPlayer.unMute(); ytPlayer.setVolume(90); } else ytPlayer.seekTo(c.m.start || 0, true); ytPlayer.playVideo(); } catch {} }
   };
 
   /* ---------- render ---------- */
   function mediaHtml(c, rev) {
     const m = c.m;
     if (m.k === 'sp') return `<div class="eq ${rev ? 'stop' : ''}"><i></i><i></i><i></i><i></i><i></i></div>`;
-    if (m.k === 'yt') return `<div class="media wide"><div class="yt"></div><div class="shield" style="${rev ? 'background:none' : ''}"></div></div>
-      <div id="ytWait" class="hide muted">Video laadt (of er loopt reclame). De klok start zodra het optreden begint.</div>
+    if (m.k === 'yt') return `<div class="media wide ${S.waiting ? 'waiting' : ''}"><div class="yt"></div><div class="shield" style="${rev ? 'background:none' : ''}"></div></div>
+      <div id="ytWait" class="hide muted">Video laadt of er loopt reclame. Klik op de video op “Overslaan” zodra YouTube die knop toont. De klok start zodra het optreden begint.</div>
       <div id="ytFail" class="hide info">Deze video wil niet spelen in de quiz. <a style="color:var(--yel)" href="https://www.youtube.com/watch?v=${esc(m.id)}&t=${m.start || 0}" target="_blank" rel="noopener">Open hem op YouTube</a></div>`;
     if (m.k === 'img') return m.fx === 'blur' ? `<div class="media"><img alt="" src="${rev ? esc(media.img ? media.img.src : m.src) : ''}"></div>` : (rev ? `<div class="media"><img alt="" src="${esc(media.img ? media.img.src : m.src)}"></div>` : `<div class="media"><canvas></canvas></div>`);
     if (m.big) return `<div class="big">${esc(m.big)}</div>`;
@@ -424,7 +435,10 @@ function startHost() {
           const lab = !p.ans ? '–' : c.kind === 'mc' ? L[p.ans.v] : p.ans.v;
           return `<span class="${p.last > 0 ? 'ok' : ''}">${esc(p.name)}: ${lab}${p.last ? ' +' + p.last : ''}</span>`; }).join('')}</div>`;
       }
+      // De lopende YouTube-video behouden bij de onthulling (anders verdwijnt hij)
+      const keep = rev && c.m.k === 'yt' ? st.querySelector('.media.wide') : null;
       st.innerHTML = body;
+      if (keep) { const fresh = st.querySelector('.media.wide'); if (fresh) { fresh.replaceWith(keep); keep.classList.remove('waiting'); const sh = keep.querySelector('.shield'); if (sh) sh.style.background = 'none'; } }
       if (!rev && c.m.k === 'img' && media.img) { media.n = 0; mediaTick(S.deadline - Date.now()); }
       next.textContent = rev ? (S.q < R.qs.length - 1 ? 'Volgende vraag' : 'Naar het klassement') : 'Stop de tijd';
       next.disabled = false;

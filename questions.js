@@ -32,7 +32,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Live op Werchter', sub: 'Een stukje optreden op Rock Werchter, zonder geluid. Welke band is het?', time: 40,
+    name: 'Live op Werchter', sub: 'Een stukje optreden op Rock Werchter. Welke band is het?', time: 40,
     qs: [
       { m: { k: 'yt', id: 'dLi6DNu2MPE', start: 30 }, q: 'Wie staat hier op het podium?', o: ['Arctic Monkeys', 'The Black Keys', 'Royal Blood', 'Kasabian'], info: 'Arctic Monkeys, 505, Rock Werchter 2023.' },
       { m: { k: 'yt', id: 'hc446aJ0Qdg', start: 20 }, q: 'Wie staat hier op het podium?', o: ['Metallica', 'Iron Maiden', 'Volbeat', 'Rammstein'], info: 'Metallica, Seek & Destroy, Rock Werchter 2022. Hun negende keer op Werchter.' },
