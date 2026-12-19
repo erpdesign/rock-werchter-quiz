@@ -6,7 +6,7 @@ const ARTIST = h => ({ src: SC('ab6761610000e5eb' + h), alt: SC('ab6761610000517
 
 const ROUNDS = [
   {
-    name: 'Intro’s', sub: 'Herken de band na een paar seconden intro.', time: 20,
+    name: 'Intro’s', sub: 'Herken de band na een paar seconden intro.', time: 30,
     qs: [
       { m: { k: 'sp', id: '3dPQuX8Gs42Y7b454ybpMR' }, q: 'Welke band hoor je?', o: ['The White Stripes', 'The Black Keys', 'Royal Blood', 'Queens of the Stone Age'], info: 'Seven Nation Army. The White Stripes stonden op Werchter in 2002 en 2007.' },
       { m: { k: 'sp', id: '0ntQJM78wzOLVeCUAW7Y45' }, q: 'Welke band hoor je?', o: ['Kings of Leon', 'The Killers', 'Snow Patrol', 'Kaiser Chiefs'], info: 'Sex on Fire. Kings of Leon werden vaste gasten: 2009, 2011, 2013, 2014 en 2017.' },
@@ -19,7 +19,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Albumhoes', sub: 'De hoes wordt langzaam scherper. Hoe sneller je antwoordt, hoe meer punten.', time: 20,
+    name: 'Albumhoes', sub: 'De hoes wordt langzaam scherper. Hoe sneller je antwoordt, hoe meer punten.', time: 30,
     qs: [
       { m: { k: 'img', fx: 'blur', ...COVER('c8b444df094279e70d0ed856') }, q: 'Van welke band is deze hoes?', o: ['Radiohead', 'Muse', 'Sigur Rós', 'Coldplay'], info: 'OK Computer (1997). Radiohead speelde dat jaar ook op Werchter.' },
       { m: { k: 'img', fx: 'blur', ...COVER('4ae1c4c5c45aabe565499163') }, q: 'Van welke band is deze hoes?', o: ['Arctic Monkeys', 'The Black Keys', 'Queens of the Stone Age', 'Kings of Leon'], info: 'AM (2013).' },
@@ -32,7 +32,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Live op Werchter', sub: 'Een stukje optreden op Rock Werchter, zonder geluid. Welke band is het?', time: 30,
+    name: 'Live op Werchter', sub: 'Een stukje optreden op Rock Werchter, zonder geluid. Welke band is het?', time: 40,
     qs: [
       { m: { k: 'yt', id: 'dLi6DNu2MPE', start: 30 }, q: 'Wie staat hier op het podium?', o: ['Arctic Monkeys', 'The Black Keys', 'Royal Blood', 'Kasabian'], info: 'Arctic Monkeys, 505, Rock Werchter 2023.' },
       { m: { k: 'yt', id: 'hc446aJ0Qdg', start: 20 }, q: 'Wie staat hier op het podium?', o: ['Metallica', 'Iron Maiden', 'Volbeat', 'Rammstein'], info: 'Metallica, Seek & Destroy, Rock Werchter 2022. Hun negende keer op Werchter.' },
@@ -45,7 +45,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Raad het jaar', sub: 'Drie acts uit dezelfde editie. Juist jaar = 1000 punten, elk jaar ernaast kost 150.', time: 25,
+    name: 'Raad het jaar', sub: 'Drie acts uit dezelfde editie. Juist jaar = 1000 punten, elk jaar ernaast kost 150.', time: 35,
     qs: [
       { m: { k: 'txt', big: 'R.E.M. · The Cure · The Cranberries' }, q: 'In welk jaar stonden deze drie op Rock Werchter?', y: 1995, info: '1995, met ook Jeff Buckley, PJ Harvey en The Offspring.' },
       { m: { k: 'txt', big: 'David Bowie · Pulp · Neil Young & Crazy Horse' }, q: 'In welk jaar stonden deze drie op Rock Werchter?', y: 1996, info: '1996, het eerste tweedaagse festival. Ook Radiohead, Björk en Foo Fighters.' },
@@ -58,7 +58,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Bandfoto', sub: 'Een foto die langzaam minder korrelig wordt. Wie is het?', time: 20,
+    name: 'Bandfoto', sub: 'Een foto die langzaam minder korrelig wordt. Wie is het?', time: 30,
     qs: [
       { m: { k: 'img', fx: 'pix', ...ARTIST('8885fa2ceadc7658d65e1121') }, q: 'Wie zie je hier?', o: ['Björk', 'PJ Harvey', 'Kelis', 'Robyn'], info: 'Björk: op Werchter in 1996, 1998 en 2003.' },
       { m: { k: 'img', fx: 'pix', ...ARTIST('f25f67b576294b05a9e4faa7') }, q: 'Wie zie je hier?', o: ['Nick Cave & The Bad Seeds', 'Iggy Pop', 'Jack White', 'Damon Albarn'], info: 'Nick Cave & The Bad Seeds: onder meer 1998, 2013 en 2018.' },
@@ -71,7 +71,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Belgian pride', sub: 'Enkel Belgische acts. Wie hoor je?', time: 20,
+    name: 'Belgian pride', sub: 'Enkel Belgische acts. Wie hoor je?', time: 30,
     qs: [
       { m: { k: 'sp', id: '1pB3Ev17XfALe8GEDvv4nq' }, q: 'Welke Belgische band hoor je?', o: ['dEUS', 'Evil Superstars', 'Zita Swoon', 'Soulwax'], info: 'Suds & Soda. dEUS stond er onder meer in 1997, 2006 en 2008.' },
       { m: { k: 'sp', id: '5drK2kTE2mrUdV33iHWyrx' }, q: 'Welke Belgische band hoor je?', o: ['Hooverphonic', 'K’s Choice', 'Axelle Red', 'Sioen'], info: 'Mad About You. Hooverphonic speelde op Werchter in 2000.' },
@@ -84,7 +84,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Vind de vreemde eend', sub: 'Drie van de vier stonden op Rock Werchter sinds 1995. Wie niet?', time: 20,
+    name: 'Vind de vreemde eend', sub: 'Drie van de vier stonden op Rock Werchter sinds 1995. Wie niet?', time: 30,
     qs: [
       { m: { k: 'txt' }, q: 'Wie speelde NIET op Rock Werchter?', o: ['Spice Girls', 'Oasis', 'Blur', 'Pulp'], info: 'Oasis (2000, 2009), Blur (1999, 2013) en Pulp (1996) wel. De Spice Girls nooit.' },
       { m: { k: 'txt' }, q: 'Wie speelde NIET op Rock Werchter?', o: ['Nirvana', 'Metallica', 'Iron Maiden', 'Rammstein'], info: 'Nirvana bestond in 1995 al niet meer.' },
@@ -97,7 +97,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Raad de titel', sub: 'De band ken je wel. Maar hoe heet dit nummer?', time: 20,
+    name: 'Raad de titel', sub: 'De band ken je wel. Maar hoe heet dit nummer?', time: 30,
     qs: [
       { m: { k: 'sp', id: '63OQupATfueTdZMWTxW03A', seek: 0 }, q: 'Radiohead. Welk nummer hoor je?', o: ['Karma Police', 'No Surprises', 'Paranoid Android', 'Street Spirit'], info: 'Karma Police, van OK Computer.' },
       { m: { k: 'sp', id: '1qPbGZqppFwLwcBC1JQ6Vr', seek: 0 }, q: 'Oasis. Welk nummer hoor je?', o: ['Wonderwall', 'Don’t Look Back in Anger', 'Champagne Supernova', 'Some Might Say'], info: 'Wonderwall.' },
@@ -110,7 +110,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Tijdlijn', sub: 'Zet de vier momenten in de juiste volgorde, oudste eerst.', time: 30,
+    name: 'Tijdlijn', sub: 'Zet de vier momenten in de juiste volgorde, oudste eerst.', time: 40,
     qs: [
       { t: [['Jeff Buckley', 1995], ['Beastie Boys', 1998], ['Kelis', 2000], ['Moloko', 2004]] },
       { t: [['Daft Punk', 1997], ['Snoop Dogg', 2005], ['Lady Gaga', 2009], ['Dua Lipa', 2024]] },
@@ -123,7 +123,7 @@ const ROUNDS = [
     ]
   },
   {
-    name: 'Finale: dubbele punten', sub: 'Alles door elkaar, en elke vraag telt dubbel. Het klassement kan nog helemaal kantelen!', time: 25, x: 2,
+    name: 'Finale: dubbele punten', sub: 'Alles door elkaar, en elke vraag telt dubbel. Het klassement kan nog helemaal kantelen!', time: 35, x: 2,
     qs: [
       { m: { k: 'sp', id: '7hYiX6LMP8w8d0kEc4KWuW' }, q: 'Welke band hoor je?', o: ['Editors', 'Interpol', 'White Lies', 'The National'], info: 'Papillon. Editors stonden er in 2010, 2012, 2013 en 2016.' },
       { m: { k: 'txt', big: 'Tool · Bring Me The Horizon · Florence + The Machine' }, q: 'In welk jaar stonden deze drie op Rock Werchter?', y: 2019, info: '2019, met ook Fleetwood Mac en The Cure.' },

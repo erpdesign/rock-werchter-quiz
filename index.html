@@ -6,83 +6,87 @@
 <title>Rock Werchter Quiz</title>
 <meta name="description" content="Muziekquiz over 30 jaar Rock Werchter: host op de tv, spelers op hun gsm.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1a2b;--bg2:#12263d;--ink:#f6f1e7;--mut:#a9b6c6;--acc:#ff3b2f;--yel:#ffd23f;--grn:#2ecc71;--a:#e74c3c;--b:#3498db;--c:#f1c40f;--d:#2ecc71}
+:root{--bg:#000;--bg2:#161616;--ink:#fff;--mut:#a3a3a3;--acc:#5FCF5E;--yel:#F7C777;--grn:#5FCF5E;--org:#FF6B35;--blu:#3D7BFF;--stripe:repeating-linear-gradient(135deg,#5FCF5E 0 14px,#000 14px 28px,#F7C777 28px 42px,#000 42px 56px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 700px at 80% -10%,#1d3f66 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden}
-h1,h2,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;background:var(--acc);color:#fff;font-weight:800}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,.disp{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 20px;background:var(--acc);color:#000;font-weight:800}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 button.ghost{background:transparent;border:2px solid var(--mut);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
-input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #34506f;background:#0e2034;color:var(--ink);padding:12px 14px;width:100%}
+input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #444;background:#111;color:var(--ink);padding:12px 14px;width:100%}
 .hide{display:none!important}
 .muted{color:var(--mut)}
 /* ---------- host ---------- */
-#host{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
-.bar{display:flex;align-items:center;gap:16px;padding:14px 28px;background:rgba(0,0,0,.25)}
-.bar .logo{font-family:Anton;font-size:28px;color:var(--yel)}
+#host{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#host::before{content:'';position:fixed;left:0;right:0;top:0;height:6px;background:var(--stripe);z-index:5}
+.bar{display:flex;align-items:center;gap:16px;padding:14px 28px 10px;border-bottom:2px solid #222}
+.bar .logo{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:28px;color:var(--yel)}
 .bar .grow{flex:1}
 .pill{background:var(--bg2);border-radius:999px;padding:6px 14px;font-weight:600}
-.stage{padding:24px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
-.qtext{font-size:clamp(26px,3.4vw,48px);font-weight:800;max-width:1200px}
-.big{font-family:Anton;font-size:clamp(34px,5vw,76px);color:var(--yel);max-width:1300px}
-.media{width:min(62vh,90vw);aspect-ratio:1;position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.media.wide{width:min(110vh,92vw);aspect-ratio:16/9}
+.stage{padding:14px 28px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;text-align:center;overflow:auto;min-height:0}
+.qtext{font-size:clamp(22px,3vw,42px);font-weight:800;max-width:1200px}
+.big{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(34px,5vw,76px);color:var(--yel);max-width:1300px}
+.media{height:min(40vh,80vw);aspect-ratio:1;flex:none;position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.media.wide{height:min(46vh,50vw);aspect-ratio:16/9}
 .media img,.media canvas{width:100%;height:100%;object-fit:cover;display:block}
 .media .yt,.media .yt iframe{position:absolute;inset:0;width:100%;height:100%}
 .media .shield{position:absolute;inset:0;background:linear-gradient(#000 0 14%,transparent 14% 86%,#000 86%)}
-.eq{display:flex;gap:10px;align-items:flex-end;height:180px}
+.eq{display:flex;gap:10px;align-items:flex-end;height:min(22vh,160px)}
 .eq i{width:28px;background:var(--acc);border-radius:6px;animation:eq 1s ease-in-out infinite}
-.eq i:nth-child(2){animation-delay:-.2s;background:var(--yel)}.eq i:nth-child(3){animation-delay:-.5s}.eq i:nth-child(4){animation-delay:-.7s;background:var(--yel)}.eq i:nth-child(5){animation-delay:-.35s}
+.eq i:nth-child(2){animation-delay:-.2s;background:var(--yel)}.eq i:nth-child(3){background:var(--org)}.eq i:nth-child(3){animation-delay:-.5s}.eq i:nth-child(4){animation-delay:-.7s;background:var(--yel)}.eq i:nth-child(5){animation-delay:-.35s}
 .eq.stop i{animation-play-state:paused}
 @keyframes eq{0%,100%{height:20%}50%{height:100%}}
 @media (prefers-reduced-motion:reduce){.eq i{animation:none;height:60%}}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(1200px,100%)}
-.opt{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;font-size:clamp(18px,2vw,28px);font-weight:800;text-align:left;color:#fff}
-.opt b{font-family:Anton;font-size:1.3em;width:1.4em}
-.o0{background:var(--a)}.o1{background:var(--b)}.o2{background:#c79a00}.o3{background:#1f9d57}
+.opt{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;font-size:clamp(16px,1.9vw,26px);font-weight:800;text-align:left;color:#fff}
+.opt b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:1.3em;width:1.4em}
+.o0{background:var(--org)!important;color:#000!important}.o1{background:var(--blu)!important;color:#fff!important}.o2{background:var(--yel)!important;color:#000!important}.o3{background:var(--grn)!important;color:#000!important}
 .opt.dim{opacity:.25}.opt.ok{outline:5px solid #fff;transform:scale(1.03)}
 .tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(1200px,100%)}
-.tl div{background:var(--bg2);border-radius:16px;padding:18px;font-size:clamp(18px,2vw,28px);font-weight:800;text-align:left}
-.tl b{color:var(--yel);font-family:Anton;margin-right:10px}
+.tl div{background:var(--bg2);border-radius:14px;padding:12px 16px;font-size:clamp(16px,1.9vw,26px);font-weight:800;text-align:left}
+.tl b{color:var(--yel);font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;margin-right:10px}
 .tl span{color:var(--yel);float:right}
-.timer{height:10px;background:#1c3350;border-radius:9px;overflow:hidden;width:min(1200px,100%)}
+.timer{height:10px;background:#262626;flex:none;border-radius:9px;overflow:hidden;width:min(1200px,100%)}
 .timer i{display:block;height:100%;background:var(--yel);width:100%}
-.info{font-size:clamp(18px,2vw,26px);background:var(--bg2);padding:14px 22px;border-radius:14px;max-width:1200px}
-.foot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 28px;background:rgba(0,0,0,.25);flex-wrap:wrap}
+.info{font-size:clamp(16px,1.8vw,24px);background:var(--bg2);padding:14px 22px;border-radius:14px;max-width:1200px}
+.foot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 28px;border-top:2px solid #222;flex-wrap:wrap}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:var(--bg2);border-radius:999px;padding:4px 12px;font-size:15px}
-.chip.done{background:var(--grn);color:#062}
+.chip.done{background:var(--grn);color:#000}
 .lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center;max-width:1200px}
-.qr{background:#fff;padding:14px;border-radius:16px}
-.code{font-family:Anton;font-size:clamp(70px,10vw,150px);color:var(--yel);letter-spacing:8px;line-height:1}
+.qr{background:#fff;padding:14px;border-radius:16px;border:6px solid var(--acc)}
+.code{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(70px,10vw,150px);color:var(--yel);letter-spacing:8px;line-height:1}
 .players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1100px}
-.players span{background:var(--acc);border-radius:999px;padding:8px 18px;font-weight:800;font-size:22px}
+.players span{background:var(--acc);color:#000;border-radius:999px;padding:8px 18px;font-weight:800;font-size:22px}
 .stand{width:min(900px,100%);display:flex;flex-direction:column;gap:8px}
-.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--bg2);border-radius:12px;padding:10px 16px;font-size:clamp(18px,2vw,26px);text-align:left}
-.row:nth-child(1){background:#b8860b}.row:nth-child(2){background:#6b7b8c}.row:nth-child(3){background:#8c5a2b}
-.row .pos{font-family:Anton;font-size:1.3em}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 16px;font-size:clamp(17px,1.9vw,24px);text-align:left}
+.row:nth-child(1){background:var(--acc);color:#000}.row:nth-child(2){background:var(--yel);color:#000}.row:nth-child(3){background:var(--org);color:#000}.row:nth-child(-n+3) .plus{color:#000}
+.row .pos{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:1.3em}
 .row .plus{color:var(--yel);font-weight:800}
-.row .tot{font-family:Anton;font-size:1.2em}
+.row .tot{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:1.2em}
 .ans{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1200px}
 .ans span{border-radius:999px;padding:4px 12px;font-weight:600;background:var(--bg2)}
-.ans span.ok{background:var(--grn);color:#041}
-#spotWrap{position:fixed;left:-9999px;top:0;width:300px;height:152px}
-#spotWrap.show{left:auto;right:16px;bottom:90px;top:auto;z-index:9}
+.ans span.ok{background:var(--grn);color:#000}
+#spotWrap{position:fixed;left:-9999px;bottom:78px;width:380px;height:80px;z-index:9}
+#spotWrap.on{left:calc(50% - 190px)}
+#spotMask{position:absolute;left:0;top:0;bottom:0;right:62px;background:#161616;border-radius:12px 0 0 12px;display:flex;align-items:center;padding:0 16px;color:var(--yel);font-weight:800;font-size:15px}
+#spotWrap.open #spotMask{display:none}
 /* ---------- speler ---------- */
 #play{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 16px 30px;display:flex;flex-direction:column;gap:16px}
 #play .top{display:flex;justify-content:space-between;align-items:center}
-#play .logo{font-family:Anton;font-size:24px;color:var(--yel)}
+#play .logo{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:24px;color:var(--yel)}
 .card{background:var(--bg2);border-radius:18px;padding:18px}
 .pbtns{display:grid;gap:12px}
 .pbtns button{min-height:76px;font-size:20px;text-align:left;display:flex;gap:12px;align-items:center;border-radius:16px}
-.pbtns button b{font-family:Anton;font-size:26px;width:30px}
+.pbtns button b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:26px;width:30px}
 .pbtns button.sel{outline:4px solid #fff}
+#play::before{content:'';display:block;height:6px;margin:-18px -16px 0;background:var(--stripe)}
 .yearbox{display:flex;gap:10px;align-items:center;justify-content:center}
-.yearbox .yv{font-family:Anton;font-size:64px;color:var(--yel);min-width:4ch;text-align:center}
+.yearbox .yv{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:64px;color:var(--yel);min-width:4ch;text-align:center}
 .yearbox button{min-width:64px;font-size:26px}
 input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--yel)}
 .result{text-align:center;font-size:22px}
@@ -107,12 +111,11 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
     <div class="chips" id="chips"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="ghost hide" id="hReplay">Speel opnieuw</button>
-      <button class="ghost hide" id="hShowSp">Toon Spotify-speler</button>
       <button id="hNext">Start de quiz</button>
     </div>
   </div>
 </div>
-<div id="spotWrap"><div id="spot"></div></div>
+<div id="spotWrap"><div id="spot"></div><div id="spotMask">Hoor je niets? Druk rechts op ▶</div></div>
 
 <!-- ================= SPELER ================= -->
 <div id="play" class="hide">
@@ -193,7 +196,7 @@ function startHost() {
       const v = Number(d.v);
       if (S.cur.kind === 'mc' && !(v >= 0 && v < 4)) return;
       if (S.cur.kind === 'year' && !(v >= 1990 && v <= 2030)) return;
-      p.ans = { v, left: Math.max(0, S.deadline - Date.now()) };
+      p.ans = { v, left: S.waiting ? S.cur.time * 1000 : Math.max(0, Math.min(S.cur.time * 1000, S.deadline - Date.now())) };
       sendTo(p); chips();
       if (Object.values(S.players).filter(x => x.conn).every(x => x.ans)) setTimeout(() => S.ph === 'q' && reveal(), 600);
     }
@@ -208,7 +211,7 @@ function startHost() {
     const msg = { t: 'st', ph: S.ph, name: p.name, score: p.score, rank: rankOf(p), n: Object.keys(S.players).length,
       round: R ? R.name : '', rn: S.r + 1, qn: S.q + 1, qt: R ? R.qs.length : 8, x: R && R.x || 1 };
     if (c && (S.ph === 'q' || S.ph === 'rev')) {
-      msg.key = c.key; msg.kind = c.kind; msg.q = c.q; msg.opts = c.opts; msg.left = Math.max(0, S.deadline - Date.now()); msg.total = c.time * 1000;
+      msg.key = c.key; msg.kind = c.kind; msg.q = c.q; msg.opts = c.opts; msg.total = c.time * 1000; msg.left = S.waiting ? msg.total : Math.max(0, S.deadline - Date.now());
       msg.my = p.ans ? p.ans.v : null;
       if (S.ph === 'rev') { msg.correct = c.kind === 'mc' ? c.ok : c.y; msg.pts = p.last; }
     }
@@ -263,7 +266,7 @@ function startHost() {
       if (S.r < ROUNDS.length - 1) { S.r++; S.q = -1; S.ph = 'rintro'; Object.values(S.players).forEach(p => p.rs = 0); }
       else S.ph = 'end';
     }
-    else if (S.ph === 'end') return;
+    else if (S.ph === 'end') { S.ph = 'lobby'; S.r = 0; S.q = -1; S.cur = null; Object.values(S.players).forEach(p => { p.score = 0; p.rs = 0; p.ans = null; p.last = null; }); }
     render(); bcast();
   }
 
@@ -271,10 +274,20 @@ function startHost() {
     const R = ROUNDS[S.r];
     S.cur = prep(R, R.qs[S.q], S.r, S.q);
     Object.values(S.players).forEach(p => { p.ans = null; p.last = null; });
-    S.ph = 'q'; S.deadline = Date.now() + S.cur.time * 1000;
+    S.ph = 'q';
+    // Bij een video start de klok pas als het echte optreden speelt (niet tijdens reclame of laden)
+    S.waiting = S.cur.m.k === 'yt';
+    S.deadline = Date.now() + S.cur.time * 1000 + (S.waiting ? 60000 : 0);
     render(); startMedia(S.cur); bcast(); chips();
     clearInterval(tick);
+    const waitStart = Date.now();
     tick = setInterval(() => {
+      if (S.waiting) {
+        let ok = false;
+        try { ok = ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1 && ytPlayer.getCurrentTime() >= (S.cur.m.start || 0) - 1; } catch {}
+        if (ok || Date.now() - waitStart > 25000) startClock();
+        else { const w = $('ytWait'); if (w) w.classList.remove('hide'); return; }
+      }
       const left = S.deadline - Date.now();
       const bar = document.querySelector('.timer i');
       if (bar) bar.style.width = Math.max(0, 100 * left / (S.cur.time * 1000)) + '%';
@@ -282,10 +295,15 @@ function startHost() {
       if (left <= 0) reveal();
     }, 100);
   }
+  function startClock() {
+    S.waiting = false; S.deadline = Date.now() + S.cur.time * 1000;
+    const w = $('ytWait'); if (w) w.classList.add('hide');
+    bcast();
+  }
 
   function reveal() {
     if (S.ph !== 'q') return;
-    clearInterval(tick);
+    clearInterval(tick); S.waiting = false;
     const mult = ROUNDS[S.r].x || 1;
     Object.values(S.players).forEach(p => { const pts = score(S.cur, p, mult); p.last = pts; p.score += pts; p.rs += pts; });
     S.ph = 'rev'; revealMedia(); render(); bcast(); chips();
@@ -294,78 +312,83 @@ function startHost() {
   /* ---------- media ---------- */
   let spCtl = null, spReady = null, ytApi = null, ytPlayer = null;
   spReady = new Promise(res => {
-    window.onSpotifyIframeApiReady = api => api.createController($('spot'), { width: 300, height: 152, uri: 'spotify:track:3dPQuX8Gs42Y7b454ybpMR' }, ctl => { spCtl = ctl; res(ctl); });
+    window.onSpotifyIframeApiReady = api => api.createController($('spot'), { width: 380, height: 80, uri: 'spotify:track:3dPQuX8Gs42Y7b454ybpMR' }, ctl => { spCtl = ctl; res(ctl); });
   });
   const s1 = document.createElement('script'); s1.src = 'https://open.spotify.com/embed/iframe-api/v1'; s1.async = true; document.body.appendChild(s1);
   const ytReady = new Promise(res => { window.onYouTubeIframeAPIReady = () => { ytApi = window.YT; res(); }; });
   const s2 = document.createElement('script'); s2.src = 'https://www.youtube.com/iframe_api'; s2.async = true; document.body.appendChild(s2);
 
   async function playSpotify(c) {
-    const ctl = await Promise.race([spReady, new Promise(r => setTimeout(() => r(null), 4000))]);
-    if (!ctl) { $('hShowSp').classList.remove('hide'); return; }
+    const ctl = await Promise.race([spReady, new Promise(r => setTimeout(() => r(null), 6000))]);
+    if (!ctl || media.c !== c) return;
     ctl.loadUri('spotify:track:' + c.m.id);
-    setTimeout(() => { try { ctl.play(); } catch {} }, 900);
+    setTimeout(() => { try { if (media.c === c) ctl.play(); } catch {} }, 1000);
   }
   function startMedia(c) {
     media = { c };
     $('hReplay').classList.toggle('hide', c.m.k !== 'sp' && c.m.k !== 'yt');
-    $('hShowSp').classList.toggle('hide', c.m.k !== 'sp');
-    $('spotWrap').classList.remove('show');
+    // De Spotify-speler is zichtbaar (titel afgedekt) zodat de host altijd zelf op play kan drukken
+    $('spotWrap').classList.toggle('on', c.m.k === 'sp');
+    $('spotWrap').classList.remove('open');
     if (c.m.k === 'sp') playSpotify(c);
     if (c.m.k === 'yt') ytReady.then(() => {
       const el = document.querySelector('.yt');
       if (!el || media.c !== c) return;
-      ytPlayer = new ytApi.Player(el, { videoId: c.m.id, playerVars: { start: c.m.start || 0, autoplay: 1, mute: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1 },
+      ytPlayer = new ytApi.Player(el, { host: 'https://www.youtube-nocookie.com', videoId: c.m.id, playerVars: { start: c.m.start || 0, autoplay: 1, mute: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1 },
         events: { onReady: e => { e.target.mute(); e.target.playVideo(); }, onError: () => { const f = $('ytFail'); if (f) f.classList.remove('hide'); } } });
     });
     if (c.m.k === 'img') {
       const img = new Image();
-      img.onload = () => { media.img = img; mediaTick(c.time * 1000); };
+      img.onload = () => { media.img = img; mediaTick(S.deadline - Date.now()); };
       img.onerror = () => { if (c.m.alt && img.src !== c.m.alt) img.src = c.m.alt; };
       img.src = c.m.src;
     }
   }
   function mediaTick(left) {
     const c = media.c; if (!c || c.m.k !== 'img' || !media.img) return;
-    const f = Math.max(0, Math.min(1, left / (c.time * 1000))); // 1 = begin, 0 = einde
+    // Het beeld is volledig scherp na 55% van de tijd; de rest van de tijd blijft het scherp om te kiezen
+    const prog = 1 - Math.max(0, Math.min(1, left / (c.time * 1000)));
+    const clear = Math.min(1, prog / 0.55);
     if (c.m.fx === 'blur') {
       let el = document.querySelector('.media img'); if (!el) return;
       if (!el.dataset.s) { el.dataset.s = 1; el.src = media.img.src; }
-      el.style.filter = `blur(${(f * 38 + 2).toFixed(1)}px)`;
+      el.style.filter = clear >= 1 ? 'none' : `blur(${((1 - clear) * 32).toFixed(1)}px)`;
     } else {
       const cv = document.querySelector('.media canvas'); if (!cv) return;
-      const steps = [6, 8, 10, 13, 16, 20, 26, 34, 44, 56, 72];
-      const n = steps[Math.min(steps.length - 1, Math.floor((1 - f) * steps.length))];
+      const steps = [8, 11, 15, 20, 28, 40, 60, 600];
+      const n = steps[Math.min(steps.length - 1, Math.floor(clear * (steps.length - 1)))];
       if (media.n === n) return; media.n = n;
       const sm = document.createElement('canvas'); sm.width = n; sm.height = n;
       const img = media.img, s = Math.min(img.naturalWidth, img.naturalHeight);
       sm.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, n, n);
-      cv.width = 600; cv.height = 600; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(sm, 0, 0, 600, 600);
+      cv.width = 600; cv.height = 600; const x = cv.getContext('2d'); x.imageSmoothingEnabled = n >= 600; x.drawImage(sm, 0, 0, 600, 600);
     }
   }
   function revealMedia() {
     const c = media.c; if (!c) return;
-    if (c.m.k === 'yt' && ytPlayer && ytPlayer.unMute) { try { ytPlayer.unMute(); ytPlayer.setVolume(80); } catch {} }
+    if (c.m.k === 'sp') $('spotWrap').classList.add('open');
+    if (c.m.k === 'yt' && ytPlayer && ytPlayer.unMute) { try { ytPlayer.unMute(); ytPlayer.setVolume(80); ytPlayer.playVideo(); } catch {} }
+    if (c.m.k === 'yt') $('hReplay').textContent = 'Geluid aan / opnieuw';
   }
   function stopMedia() {
-    $('spotWrap').classList.remove('show');
+    $('spotWrap').classList.remove('on', 'open');
     try { spCtl && spCtl.pause(); } catch {}
     try { ytPlayer && ytPlayer.destroy(); } catch {}
     ytPlayer = null; media = {};
-    $('hReplay').classList.add('hide'); $('hShowSp').classList.add('hide');
+    $('hReplay').classList.add('hide'); $('hReplay').textContent = 'Speel opnieuw';
   }
   $('hReplay').onclick = () => {
     const c = media.c; if (!c) return;
-    if (c.m.k === 'sp' && spCtl) { spCtl.seek(0); spCtl.play(); }
-    if (c.m.k === 'yt' && ytPlayer) { ytPlayer.seekTo(c.m.start || 0); ytPlayer.playVideo(); }
+    if (c.m.k === 'sp' && spCtl) { try { spCtl.loadUri('spotify:track:' + c.m.id); setTimeout(() => { try { spCtl.play(); } catch {} }, 700); } catch {} }
+    if (c.m.k === 'yt' && ytPlayer) { try { ytPlayer.seekTo(c.m.start || 0, true); if (S.ph === 'rev') { ytPlayer.unMute(); ytPlayer.setVolume(80); } ytPlayer.playVideo(); } catch {} }
   };
-  $('hShowSp').onclick = () => $('spotWrap').classList.toggle('show');
 
   /* ---------- render ---------- */
   function mediaHtml(c, rev) {
     const m = c.m;
     if (m.k === 'sp') return `<div class="eq ${rev ? 'stop' : ''}"><i></i><i></i><i></i><i></i><i></i></div>`;
     if (m.k === 'yt') return `<div class="media wide"><div class="yt"></div><div class="shield" style="${rev ? 'background:none' : ''}"></div></div>
+      <div id="ytWait" class="hide muted">Video laadt (of er loopt reclame). De klok start zodra het optreden begint.</div>
       <div id="ytFail" class="hide info">Deze video wil niet spelen in de quiz. <a style="color:var(--yel)" href="https://www.youtube.com/watch?v=${esc(m.id)}&t=${m.start || 0}" target="_blank" rel="noopener">Open hem op YouTube</a></div>`;
     if (m.k === 'img') return m.fx === 'blur' ? `<div class="media"><img alt="" src="${rev ? esc(media.img ? media.img.src : m.src) : ''}"></div>` : (rev ? `<div class="media"><img alt="" src="${esc(media.img ? media.img.src : m.src)}"></div>` : `<div class="media"><canvas></canvas></div>`);
     if (m.big) return `<div class="big">${esc(m.big)}</div>`;
@@ -411,7 +434,7 @@ function startHost() {
       st.innerHTML = `<h1 style="font-size:clamp(48px,6vw,96px);color:var(--yel)">${end ? 'Eindklassement' : 'Klassement na ronde ' + (S.r + 1)}</h1>
         ${end && list[0] ? `<div class="big" style="color:var(--ink)">Winnaar: ${esc(list[0].name)}</div>` : ''}
         <div class="stand">${list.map(p => `<div class="row"><span class="pos">${rankOf(p)}</span><span>${esc(p.name)}</span><span class="plus">${end ? '' : '+' + p.rs}</span><span class="tot">${p.score}</span></div>`).join('')}</div>`;
-      next.textContent = end ? 'Klaar!' : (S.r < 9 ? 'Volgende ronde' : 'Naar het eindklassement'); next.disabled = end;
+      next.textContent = end ? 'Nieuw spel met dezelfde spelers' : (S.r < ROUNDS.length - 1 ? 'Volgende ronde' : 'Naar het eindklassement'); next.disabled = false;
     }
   }
 
