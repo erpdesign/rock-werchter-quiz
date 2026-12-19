@@ -76,6 +76,15 @@ input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #444;backg
 #spotWrap.on{left:calc(50% - 190px)}
 #spotMask{position:absolute;left:0;top:0;bottom:0;right:62px;background:#161616;border-radius:12px 0 0 12px;display:flex;align-items:center;padding:0 16px;color:var(--yel);font-weight:800;font-size:15px}
 #spotWrap.open #spotMask{display:none}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:#000}
+#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s ease;transform:scale(1.04)}
+#bg img.on{opacity:1;animation:kb 12s linear forwards}
+#bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.62);transition:background .8s}
+#bg.dim::after{background:rgba(0,0,0,.86)}
+@keyframes kb{to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#bg img.on{animation:none}}
+#host{position:relative;z-index:1}
+#host .bar,#host .foot{background:rgba(0,0,0,.55)}
 /* ---------- speler ---------- */
 #play{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 16px 30px;display:flex;flex-direction:column;gap:16px}
 #play .top{display:flex;justify-content:space-between;align-items:center}
@@ -98,6 +107,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
 </head>
 <body>
 
+<div id="bg" class="hide"><img alt=""><img alt=""></div>
 <!-- ================= HOST ================= -->
 <div id="host" class="hide">
   <div class="bar">
@@ -105,6 +115,8 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
     <span class="pill" id="hRound">Lobby</span>
     <span class="grow"></span>
     <span class="pill" id="hCode"></span>
+    <button class="ghost" id="hPhotos" title="Kies foto's voor de achtergrond">Foto's</button>
+    <input type="file" id="hPhotoIn" accept="image/*" multiple class="hide">
     <button class="ghost" id="hFull" title="Volledig scherm">Volledig scherm</button>
   </div>
   <div class="stage" id="stage"></div>
@@ -147,6 +159,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="questions.js"></script>
+<script src="photos.js" onerror="void 0"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -408,6 +421,7 @@ function startHost() {
 
   function render() {
     const st = $('stage'), R = ROUNDS[S.r], next = $('hNext');
+    $('bg').classList.toggle('dim', S.ph === 'q' || S.ph === 'rev');
     $('hRound').textContent = S.ph === 'lobby' ? 'Lobby' : S.ph === 'end' ? 'Einde' : `Ronde ${S.r + 1}/10 · ${R.name}` + (S.q >= 0 && (S.ph === 'q' || S.ph === 'rev') ? ` · vraag ${S.q + 1}/${R.qs.length}` : '');
     if (S.ph === 'lobby') {
       const url = location.origin + location.pathname + '?code=' + S.code;
@@ -415,7 +429,7 @@ function startHost() {
         <h1 style="font-size:clamp(36px,4vw,60px)">Doe mee met je gsm</h1>
         <p class="muted" style="font-size:22px">Scan de code, of surf naar <b style="color:var(--ink)">${esc(location.host + location.pathname)}</b> en geef deze spelcode in:</p>
         <div class="code">${S.code || '····'}</div></div></div>
-        <div class="players">${Object.values(S.players).map(p => `<span>${esc(p.name)}</span>`).join('') || '<span class="muted" style="background:none">Wachten op spelers…</span>'}</div>`;
+        <div class="players">${Object.values(S.players).map(p => `<span>${esc(p.name)}</span>`).join('') || '<span style="background:rgba(0,0,0,.6);color:#fff">Wachten op spelers…</span>'}</div>`;
       if (S.code && window.QRCode) new QRCode($('qr'), { text: url, width: 260, height: 260 });
       next.textContent = 'Start de quiz'; next.disabled = !Object.keys(S.players).length;
     } else if (S.ph === 'rintro') {
@@ -455,6 +469,48 @@ function startHost() {
   $('hNext').onclick = next;
   addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && e.target.tagName !== 'INPUT') { e.preventDefault(); next(); } });
   $('hFull').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
+  /* ---------- achtergrondfoto's (blijven lokaal op deze laptop) ---------- */
+  const bgEl = $('bg'); bgEl.classList.remove('hide');
+  let bgUrls = [], bgI = 0, bgT = null;
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('rwquiz', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function loadPhotos() {
+    try {
+      const db = await idb();
+      const blobs = await new Promise(res => { const q = db.transaction('photos').objectStore('photos').get('all'); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); });
+      if (blobs.length) $('hPhotos').textContent = `Foto's (${blobs.length})`;
+      setPhotos(blobs.map(b => URL.createObjectURL(b)));
+    } catch { setPhotos([]); }
+  }
+  function setPhotos(urls) {
+    bgUrls = (window.BG_PHOTOS || []).concat(urls);
+    clearInterval(bgT);
+    if (!bgUrls.length) return;
+    showBg(); bgT = setInterval(showBg, 9000);
+  }
+  function showBg() {
+    const imgs = bgEl.querySelectorAll('img'), nxt = imgs[bgI % 2], cur = imgs[(bgI + 1) % 2];
+    nxt.onload = () => { nxt.classList.remove('on'); void nxt.offsetWidth; nxt.classList.add('on'); cur.classList.remove('on'); };
+    nxt.src = bgUrls[bgI % bgUrls.length]; bgI++;
+  }
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const k = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    return new Promise(res => cv.toBlob(res, 'image/jpeg', 0.8));
+  }
+  $('hPhotos').onclick = () => $('hPhotoIn').click();
+  $('hPhotoIn').onchange = async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    $('hPhotos').textContent = 'Bezig…';
+    const blobs = [];
+    for (const f of files) { try { blobs.push(await shrink(f)); } catch {} }
+    try { const db = await idb(); db.transaction('photos', 'readwrite').objectStore('photos').put(blobs, 'all'); } catch {}
+    $('hPhotos').textContent = `Foto's (${blobs.length})`;
+    setPhotos(blobs.map(b => URL.createObjectURL(b)));
+  };
+  loadPhotos();
+
   openPeer(); render();
 }
 
