@@ -89,6 +89,8 @@ input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #444;backg
 @media (prefers-reduced-motion:reduce){#bg .sl.on img.main{animation:none}}
 #host{position:relative;z-index:1}
 #host .bar,#host .foot{background:rgba(0,0,0,.55)}
+#pauseOv{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#pauseOv h1{font-size:clamp(80px,14vw,200px);color:var(--yel)}
 /* ---------- speler ---------- */
 #play{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 16px 30px;display:flex;flex-direction:column;gap:16px}
 #play .top{display:flex;justify-content:space-between;align-items:center}
@@ -127,12 +129,14 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
   <div class="foot">
     <div class="chips" id="chips"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="ghost" id="hPause">Pauze</button>
       <button class="ghost hide" id="hSkip">Reclame voorbij? Start de klok</button>
       <button class="ghost hide" id="hReplay">Speel opnieuw</button>
       <button id="hNext">Start de quiz</button>
     </div>
   </div>
 </div>
+<div id="pauseOv" class="hide"><h1>PAUZE</h1><p class="muted" style="font-size:22px">Druk op "Verder" of P om verder te spelen</p></div>
 <div id="spotWrap"><div id="spot"></div><div id="spotMask">Hoor je niets? Druk rechts op ▶</div></div>
 
 <!-- ================= SPELER ================= -->
@@ -211,7 +215,7 @@ function startHost() {
       sendTo(p); chips(); if (S.ph === 'lobby') render();
     } else if (d.t === 'ans') {
       const p = Object.values(S.players).find(x => x.conn === conn);
-      if (!p || S.ph !== 'q' || d.key !== S.cur.key || p.ans) return;
+      if (!p || S.ph !== 'q' || S.paused || d.key !== S.cur.key || p.ans) return;
       const v = Number(d.v);
       if (S.cur.kind === 'mc' && !(v >= 0 && v < 4)) return;
       if (S.cur.kind === 'year' && !(v >= 1990 && v <= 2030)) return;
@@ -227,10 +231,10 @@ function startHost() {
   function sendTo(p) {
     if (!p.conn || !p.conn.open) return;
     const c = S.cur, R = ROUNDS[S.r];
-    const msg = { t: 'st', ph: S.ph, name: p.name, score: p.score, rank: rankOf(p), n: Object.keys(S.players).length,
+    const msg = { t: 'st', ph: S.ph, paused: !!S.paused, name: p.name, score: p.score, rank: rankOf(p), n: Object.keys(S.players).length,
       round: R ? R.name : '', rn: S.r + 1, qn: S.q + 1, qt: R ? R.qs.length : 8, x: R && R.x || 1 };
     if (c && (S.ph === 'q' || S.ph === 'rev')) {
-      msg.key = c.key; msg.kind = c.kind; msg.q = c.q; msg.opts = c.opts; msg.total = c.time * 1000; msg.left = S.waiting ? msg.total : Math.max(0, S.deadline - Date.now());
+      msg.key = c.key; msg.kind = c.kind; msg.q = c.q; msg.opts = c.opts; msg.total = c.time * 1000; msg.left = S.paused ? S.pauseLeft : S.waiting ? msg.total : Math.max(0, S.deadline - Date.now());
       msg.my = p.ans ? p.ans.v : null;
       if (S.ph === 'rev') { msg.correct = c.kind === 'mc' ? c.ok : c.y; msg.pts = p.last; }
     }
@@ -273,6 +277,7 @@ function startHost() {
 
   /* ---------- flow ---------- */
   function next() {
+    if (S.paused) { togglePause(); return; }
     if (S.ph === 'lobby') { if (!Object.keys(S.players).length) return; S.r = 0; S.ph = 'rintro'; Object.values(S.players).forEach(p => p.rs = 0); }
     else if (S.ph === 'rintro') { S.q = 0; ask(); return; }
     else if (S.ph === 'q') { reveal(); return; }
@@ -301,6 +306,7 @@ function startHost() {
     clearInterval(tick);
     const waitStart = Date.now();
     tick = setInterval(() => {
+      if (S.paused) return;
       if (S.waiting) {
         let ok = false;
         try { ok = ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1 && ytPlayer.getCurrentTime() >= (S.cur.m.start || 0) - 1; } catch {}
@@ -404,6 +410,24 @@ function startHost() {
     ytPlayer = null; media = {};
     $('hReplay').classList.add('hide'); $('hSkip').classList.add('hide'); $('hReplay').textContent = 'Speel opnieuw';
   }
+  function togglePause() {
+    S.paused = !S.paused;
+    if (S.paused) {
+      S.pauseLeft = Math.max(0, S.deadline - Date.now());
+      try { spCtl && media.c && media.c.m.k === 'sp' && spCtl.pause(); } catch {}
+      try { ytPlayer && ytPlayer.pauseVideo(); } catch {}
+    } else {
+      if (S.ph === 'q' && !S.waiting) S.deadline = Date.now() + S.pauseLeft;
+      try { spCtl && media.c && media.c.m.k === 'sp' && spCtl.resume(); } catch {}
+      try { ytPlayer && ytPlayer.playVideo(); } catch {}
+    }
+    $('pauseOv').classList.toggle('hide', !S.paused);
+    $('hPause').textContent = S.paused ? 'Verder' : 'Pauze';
+    bcast();
+  }
+  $('hPause').onclick = togglePause;
+  $('pauseOv').onclick = togglePause;
+  addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && e.target.tagName !== 'INPUT') togglePause(); });
   $('hSkip').onclick = () => { if (S.ph === 'q' && S.waiting) startClock(); };
   $('hReplay').onclick = () => {
     const c = media.c; if (!c) return;
@@ -563,6 +587,7 @@ function startPlayer(code, name) {
   function draw() {
     clearInterval(timer);
     $('pScore').textContent = `${st.score} ptn · #${st.rank}`;
+    if (st.paused) return msg(`<div class="disp" style="font-size:56px;color:var(--yel)">PAUZE</div><p>De quizmaster heeft even gepauzeerd. Kijk naar de tv.</p>`);
     if (st.ph === 'lobby') return msg(`<div class="disp" style="font-size:40px;color:var(--yel)">Je doet mee, ${esc(st.name)}!</div><p>Kijk naar de tv. De quiz begint zodra de host start.</p><p class="muted">${st.n} speler${st.n === 1 ? '' : 's'} binnen</p>`);
     if (st.ph === 'rintro') return msg(`<div class="muted">Ronde ${st.rn} van 10</div><div class="disp" style="font-size:44px;color:var(--yel)">${esc(st.round)}</div>${st.x > 1 ? '<p class="ko-c"><b>Dubbele punten!</b></p>' : ''}<p>Kijk naar de tv.</p>`);
     if (st.ph === 'stand' || st.ph === 'end') return msg(`<div class="muted">${st.ph === 'end' ? 'Eindstand' : 'Na ronde ' + st.rn}</div><div class="disp" style="font-size:72px;color:var(--yel)">#${st.rank}</div><p style="font-size:22px">${st.score} punten${st.ph === 'end' ? '' : ` (+${st.rs} deze ronde)`}</p>`);
