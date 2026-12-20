@@ -173,8 +173,8 @@ const PREFIX = 'rwquiz-2026-';
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const params = new URLSearchParams(location.search);
-// Proefversie: ?proef in de host-URL geeft 2 vragen per ronde
-if (params.has('proef')) ROUNDS.forEach(r => r.qs = r.qs.slice(0, 2));
+// Proefversie: ?proef in de host-URL speelt de 2 aparte proefvragen per ronde
+if (params.has('proef')) ROUNDS.forEach(r => r.qs = r.trial);
 
 /* =====================================================================
    HOST
