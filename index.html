@@ -77,12 +77,16 @@ input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #444;backg
 #spotMask{position:absolute;left:0;top:0;bottom:0;right:62px;background:#161616;border-radius:12px 0 0 12px;display:flex;align-items:center;padding:0 16px;color:var(--yel);font-weight:800;font-size:15px}
 #spotWrap.open #spotMask{display:none}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:#000}
-#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s ease;transform:scale(1.04)}
-#bg img.on{opacity:1;animation:kb 12s linear forwards}
+#bg .sl{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
+#bg .sl.on{opacity:1}
+#bg .sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+#bg .sl img.fill{filter:blur(28px) brightness(.7);transform:scale(1.15)}
+#bg .sl.tall img.main{object-fit:contain}
+#bg .sl.on img.main{animation:kb 12s linear forwards}
 #bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.62);transition:background .8s}
 #bg.dim::after{background:rgba(0,0,0,.86)}
-@keyframes kb{to{transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){#bg img.on{animation:none}}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#bg .sl.on img.main{animation:none}}
 #host{position:relative;z-index:1}
 #host .bar,#host .foot{background:rgba(0,0,0,.55)}
 /* ---------- speler ---------- */
@@ -107,7 +111,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
 </head>
 <body>
 
-<div id="bg" class="hide"><img alt=""><img alt=""></div>
+<div id="bg" class="hide"><div class="sl"><img class="fill" alt=""><img class="main" alt=""></div><div class="sl"><img class="fill" alt=""><img class="main" alt=""></div></div>
 <!-- ================= HOST ================= -->
 <div id="host" class="hide">
   <div class="bar">
@@ -488,9 +492,16 @@ function startHost() {
     showBg(); bgT = setInterval(showBg, 9000);
   }
   function showBg() {
-    const imgs = bgEl.querySelectorAll('img'), nxt = imgs[bgI % 2], cur = imgs[(bgI + 1) % 2];
-    nxt.onload = () => { nxt.classList.remove('on'); void nxt.offsetWidth; nxt.classList.add('on'); cur.classList.remove('on'); };
-    nxt.src = bgUrls[bgI % bgUrls.length]; bgI++;
+    // Staande of vierkante foto's volledig tonen (contain) met een wazige kopie als opvulling; liggende foto's vullen het scherm
+    const sls = bgEl.querySelectorAll('.sl'), nxt = sls[bgI % 2], cur = sls[(bgI + 1) % 2];
+    const main = nxt.querySelector('.main'), fill = nxt.querySelector('.fill'), url = bgUrls[bgI % bgUrls.length];
+    main.onload = () => {
+      const r = main.naturalWidth / main.naturalHeight, scr = innerWidth / innerHeight;
+      nxt.classList.toggle('tall', r < scr * 0.8);
+      main.style.animation = 'none'; void main.offsetWidth; main.style.animation = '';
+      nxt.classList.add('on'); cur.classList.remove('on');
+    };
+    fill.src = url; main.src = url; bgI++;
   }
   async function shrink(file) {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
