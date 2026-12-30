@@ -35,7 +35,8 @@ input{font:inherit;font-size:18px;border-radius:12px;border:2px solid #444;backg
 .media img,.media canvas{width:100%;height:100%;object-fit:cover;display:block}
 .media .yt,.media .yt iframe{position:absolute;inset:0;width:100%;height:100%}
 .media .shield{position:absolute;inset:0;background:linear-gradient(#000 0 14%,transparent 14% 86%,#000 86%)}
-.media.waiting .shield{background:linear-gradient(#000 0 12%,transparent 12%);pointer-events:none}
+.media.waiting .shield{background:linear-gradient(#000 0 9%,transparent 9%);pointer-events:none}
+.media.waiting{outline:4px dashed var(--yel);outline-offset:4px}
 .eq{display:flex;gap:10px;align-items:flex-end;height:min(22vh,160px)}
 .eq i{width:28px;background:var(--acc);border-radius:6px;animation:eq 1s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.2s;background:var(--yel)}.eq i:nth-child(3){background:var(--org)}.eq i:nth-child(3){animation-delay:-.5s}.eq i:nth-child(4){animation-delay:-.7s;background:var(--yel)}.eq i:nth-child(5){animation-delay:-.35s}
@@ -300,7 +301,7 @@ function startHost() {
     Object.values(S.players).forEach(p => { p.ans = null; p.last = null; });
     S.ph = 'q';
     // Bij een video start de klok pas als het echte optreden speelt (niet tijdens reclame of laden)
-    S.waiting = S.cur.m.k === 'yt';
+    S.waiting = S.cur.m.k === 'yt'; S.ytT0 = null;
     S.deadline = Date.now() + S.cur.time * 1000 + (S.waiting ? 60000 : 0);
     render(); startMedia(S.cur); bcast(); chips();
     clearInterval(tick);
@@ -308,9 +309,17 @@ function startHost() {
     tick = setInterval(() => {
       if (S.paused) return;
       if (S.waiting) {
+        // Tijdens reclame staat de tijd van de eigenlijke video stil. Pas als die tijd echt 2 seconden
+        // vooruit is gegaan, speelt het optreden en start de klok.
         let ok = false;
-        try { ok = ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1 && ytPlayer.getCurrentTime() >= (S.cur.m.start || 0) - 1; } catch {}
-        if (ok || Date.now() - waitStart > 25000) startClock();
+        try {
+          if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1) {
+            const t = ytPlayer.getCurrentTime();
+            if (S.ytT0 == null || t < S.ytT0) S.ytT0 = t;
+            ok = t - S.ytT0 >= 2;
+          }
+        } catch {}
+        if (ok || Date.now() - waitStart > 180000) startClock();
         else { const w = $('ytWait'); if (w) w.classList.remove('hide'); return; }
       }
       const left = S.deadline - Date.now();
@@ -364,7 +373,7 @@ function startHost() {
     if (c.m.k === 'yt') ytReady.then(() => {
       const el = document.querySelector('.yt');
       if (!el || media.c !== c) return;
-      ytPlayer = new ytApi.Player(el, { host: 'https://www.youtube-nocookie.com', videoId: c.m.id, playerVars: { start: c.m.start || 0, autoplay: 1, mute: 0, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, disablekb: 1 },
+      ytPlayer = new ytApi.Player(el, { host: 'https://www.youtube-nocookie.com', videoId: c.m.id, playerVars: { start: c.m.start || 0, autoplay: 1, mute: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
         events: { onReady: e => {
           const pl = e.target; pl.unMute(); pl.setVolume(90); pl.playVideo();
           // Laat de browser geen geluid toe zonder klik? Dan speelt het stil verder en zet de host het geluid aan.
@@ -440,7 +449,7 @@ function startHost() {
     const m = c.m;
     if (m.k === 'sp') return `<div class="eq ${rev ? 'stop' : ''}"><i></i><i></i><i></i><i></i><i></i></div>`;
     if (m.k === 'yt') return `<div class="media wide ${S.waiting ? 'waiting' : ''}"><div class="yt"></div><div class="shield" style="${rev ? 'background:none' : ''}"></div></div>
-      <div id="ytWait" class="hide muted">Video laadt of er loopt reclame. Klik op de video op “Overslaan” zodra YouTube die knop toont. De klok start zodra het optreden begint.</div>
+      <div id="ytWait" class="hide muted">Reclame of laden: de klok staat stil. Klik rechtsonder in de video op “Overslaan” zodra YouTube die knop toont (bij korte reclames verschijnt die niet, dan even wachten). De klok start vanzelf zodra het optreden speelt.</div>
       <div id="ytFail" class="hide info">Deze video wil niet spelen in de quiz. <a style="color:var(--yel)" href="https://www.youtube.com/watch?v=${esc(m.id)}&t=${m.start || 0}" target="_blank" rel="noopener">Open hem op YouTube</a></div>`;
     if (m.k === 'img') return m.fx === 'blur' ? `<div class="media"><img alt="" src="${rev ? esc(media.img ? media.img.src : m.src) : ''}"></div>` : (rev ? `<div class="media"><img alt="" src="${esc(media.img ? media.img.src : m.src)}"></div>` : `<div class="media"><canvas></canvas></div>`);
     if (m.big) return `<div class="big">${esc(m.big)}</div>`;
